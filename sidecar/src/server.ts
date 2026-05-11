@@ -29,6 +29,7 @@ interface JsonRpcRequest {
 
 const TOOL_CALL_METHOD = 'tools/call';
 const MAX_BODY_BYTES = 1 * 1024 * 1024; // 1 MiB — JSON-RPC bodies are tiny
+const MAX_UPSTREAM_BYTES = 4 * 1024 * 1024; // 4 MiB — generous ceiling for tool outputs
 
 export function startServer(config: SidecarConfig): void {
   configure({
@@ -237,7 +238,28 @@ async function forwardToUpstream(
     return { ok: false };
   }
 
-  const text = await upstreamRes.text();
+  // Reject upstream responses that advertise an oversized body without reading.
+  const upstreamLen = Number(upstreamRes.headers.get('content-length'));
+  if (Number.isFinite(upstreamLen) && upstreamLen > MAX_UPSTREAM_BYTES) {
+    respond(res, 502, { error: 'upstream_response_too_large' });
+    return { ok: false };
+  }
+
+  let text: string;
+  try {
+    text = await readBoundedResponse(upstreamRes);
+  } catch (err) {
+    if (err instanceof PayloadTooLarge) {
+      respond(res, 502, { error: 'upstream_response_too_large' });
+      return { ok: false };
+    }
+    respondJsonRpc(res, body.id, {
+      code: -32603,
+      message: `Upstream read failed: ${(err as Error).message}`,
+    });
+    return { ok: false };
+  }
+
   res.writeHead(upstreamRes.status, {
     'content-type': upstreamRes.headers.get('content-type') ?? 'application/json',
   });
@@ -245,6 +267,36 @@ async function forwardToUpstream(
 
   void opts.returnResponseSummary;
   return { ok: upstreamRes.ok };
+}
+
+async function readBoundedResponse(resp: Response): Promise<string> {
+  if (!resp.body) return '';
+  const reader = resp.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > MAX_UPSTREAM_BYTES) {
+          await reader.cancel();
+          throw new PayloadTooLarge();
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.byteLength;
+  }
+  return new TextDecoder('utf-8').decode(merged);
 }
 
 function deniedMessage(reason: string | undefined): string {
