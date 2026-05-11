@@ -231,8 +231,10 @@ function deniedMessage(reason: string | undefined): string {
 }
 
 function cryptoRandomId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
+  // Request IDs are the idempotency key for billing — they must be unpredictable.
+  // Refuse to start if the runtime can't provide a CSPRNG-backed UUID.
+  if (typeof crypto === 'undefined' || typeof crypto.randomUUID !== 'function') {
+    throw new Error('crypto.randomUUID unavailable — refusing to generate billing request IDs');
   }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return crypto.randomUUID();
 }
