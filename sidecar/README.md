@@ -7,7 +7,7 @@ For when:
 - Your team uses a polyglot stack
 - You can't or don't want to modify the upstream MCP server
 
-For everyone else, the [native SDKs](../sdk-python) ([TS](../sdk-typescript)) are still the easier path.
+For everyone else, the [native SDKs](../python) ([TS](../typescript)) are still the easier path.
 
 ## How it works
 
@@ -60,7 +60,7 @@ Whatever URL they were using for your MCP server, replace it with the sidecar UR
 ## Local dev (without Docker)
 
 ```bash
-cd sdk-typescript && npm install && npm run build
+cd typescript && npm install && npm run build
 cd ../sidecar && npm install
 TOLLWICKET_CONFIG=./tollwicket.yaml npm run dev
 ```

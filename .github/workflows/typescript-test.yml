@@ -1,0 +1,33 @@
+name: typescript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'typescript/**'
+      - '.github/workflows/typescript-test.yml'
+  pull_request:
+    paths:
+      - 'typescript/**'
+      - '.github/workflows/typescript-test.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install
+        working-directory: typescript
+        run: npm ci
+      - name: Typecheck
+        working-directory: typescript
+        run: npx tsc --noEmit
+      - name: Test
+        working-directory: typescript
+        run: npm test

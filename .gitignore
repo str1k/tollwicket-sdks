@@ -1,0 +1,35 @@
+# Node
+node_modules/
+dist/
+build/
+*.log
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# Env / secrets — example files always committed
+.env
+.env.local
+.env.*.local
+.dev.vars
+!*.example
+!*.example.*
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp

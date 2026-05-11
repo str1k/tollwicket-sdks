@@ -1,4 +1,4 @@
-// Public types — mirror sdk-python's shape so cross-language docs read consistently.
+// Public types — mirror the Python SDK's shape so cross-language docs read consistently.
 
 export type EntitlementReason =
   | 'no_subscription'

@@ -1,0 +1,36 @@
+name: sidecar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sidecar/**'
+      - 'typescript/**'
+      - '.github/workflows/sidecar-build.yml'
+  pull_request:
+    paths:
+      - 'sidecar/**'
+      - 'typescript/**'
+      - '.github/workflows/sidecar-build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build TS SDK (sidecar dep)
+        working-directory: typescript
+        run: |
+          npm ci
+          npm run build
+      - name: Build sidecar
+        working-directory: sidecar
+        run: |
+          npm ci
+          npm run build
+      - name: Docker image build (no push)
+        working-directory: sidecar
+        run: docker build -t tollwicket/sidecar:ci .

@@ -1,5 +1,5 @@
 // Errors surfaced through the MCP protocol when a paid tool call is denied.
-// Numeric codes match sdk-python so MCP clients see consistent semantics across SDKs.
+// Numeric codes match the Python SDK so MCP clients see consistent semantics across SDKs.
 
 export class BillingError extends Error {
   /** JSON-RPC error code in the MCP server-error range. */
