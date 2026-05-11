@@ -28,6 +28,7 @@ interface JsonRpcRequest {
 }
 
 const TOOL_CALL_METHOD = 'tools/call';
+const MAX_BODY_BYTES = 1 * 1024 * 1024; // 1 MiB — JSON-RPC bodies are tiny
 
 export function startServer(config: SidecarConfig): void {
   configure({
@@ -45,10 +46,21 @@ export function startServer(config: SidecarConfig): void {
     const auth = req.headers.authorization ?? '';
     const bearer = auth.match(/^Bearer\s+(.+)$/i)?.[1];
 
+    // Reject oversized bodies up front via Content-Length when the client sets it.
+    const contentLength = Number(req.headers['content-length']);
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      respond(res, 413, { error: 'payload_too_large' });
+      return;
+    }
+
     let body: JsonRpcRequest;
     try {
       body = JSON.parse(await readBody(req)) as JsonRpcRequest;
-    } catch {
+    } catch (err) {
+      if (err instanceof PayloadTooLarge) {
+        respond(res, 413, { error: 'payload_too_large' });
+        return;
+      }
       respond(res, 400, { error: 'invalid_json' });
       return;
     }
@@ -166,9 +178,20 @@ export function startServer(config: SidecarConfig): void {
 
 // ---------------------------------------------------------------------------
 
+class PayloadTooLarge extends Error {}
+
 async function readBody(req: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk as Buffer);
+  let total = 0;
+  for await (const chunk of req) {
+    const buf = chunk as Buffer;
+    total += buf.length;
+    if (total > MAX_BODY_BYTES) {
+      req.destroy();
+      throw new PayloadTooLarge();
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks).toString('utf8');
 }
 
