@@ -1,0 +1,26 @@
+{
+  "name": "@tollwicket/sidecar",
+  "version": "0.0.1",
+  "description": "Tollwicket sidecar proxy — gate any existing MCP server with one config file. No code changes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "tollwicket-sidecar": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tollwicket/sdk": "file:../sdk-typescript",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

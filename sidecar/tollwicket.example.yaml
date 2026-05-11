@@ -1,0 +1,30 @@
+# Tollwicket sidecar configuration.
+# Save as tollwicket.yaml and mount into the container at /config.yaml.
+
+# Required: your MCP server's UUID (from the Tollwicket dashboard).
+server_id: "PASTE_YOUR_SERVER_UUID_HERE"
+
+# Required: where to forward allowed tool calls.
+# This is your existing MCP server's HTTP endpoint.
+upstream: "http://my-mcp-server:3000/mcp"
+
+# Optional: port the sidecar listens on (default 8080).
+port: 8080
+
+# Optional: override the Tollwicket API base URL (for self-hosted setups).
+# tollwicket_api_url: "https://auth.tollwicket.com"
+
+# Per-tool gating. Tools listed here pay the per-call price; tools NOT listed
+# pass through ungated UNLESS `default_tool` is set below.
+tools:
+  search_docs:
+    plan: pro
+    price_per_call: 0.01
+  premium_lookup:
+    plan: pro
+    price_per_call: 0.05
+
+# Optional: gate every other tool with these defaults too.
+# default_tool:
+#   plan: free
+#   price_per_call: 0

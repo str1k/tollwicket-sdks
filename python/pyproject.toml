@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-billing"
+version = "0.0.1"
+description = "Cross-LLM billing layer for MCP server authors. One decorator turns any tool into a paid tool."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "mcp-billing" }]
+keywords = ["mcp", "billing", "stripe", "monetization", "model-context-protocol"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: Apache Software License",
+]
+dependencies = [
+  "httpx>=0.27",
+  "pydantic>=2.5",
+]
+
+[project.optional-dependencies]
+fastmcp = ["fastmcp>=0.2"]
+mcp = ["mcp>=1.0"]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "pytest-httpx>=0.30",
+  "ruff>=0.6",
+  "mypy>=1.10",
+]
+
+[project.urls]
+Repository = "https://github.com/mcp-billing/mcp-billing-sdk"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mcp_billing"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]

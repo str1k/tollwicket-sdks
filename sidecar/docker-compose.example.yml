@@ -1,0 +1,15 @@
+services:
+  # Your existing MCP server (whatever language/framework it's in).
+  my-mcp-server:
+    image: my-mcp-server:latest
+    expose:
+      - "3000"
+
+  # The Tollwicket sidecar in front of it.
+  # Customers hit this on port 8080; it forwards to my-mcp-server:3000.
+  tollwicket:
+    image: tollwicket/sidecar:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./tollwicket.yaml:/config.yaml:ro
